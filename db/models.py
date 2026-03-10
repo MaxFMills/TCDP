@@ -191,3 +191,80 @@ class EmailForwarding(Base):
     deactivated_at = Column(DateTime)
 
     precinct_chair = relationship("PrecinctChair")
+
+
+# ---------------------------------------------------------------------------
+# Newsletter
+# ---------------------------------------------------------------------------
+
+class NewsletterSubscriber(Base):
+    """A constituent who has opted in to receive newsletters from a precinct chair."""
+    __tablename__ = "newsletter_subscribers"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    precinct_chair_id = Column(Integer, ForeignKey("precinct_chairs.id"), nullable=False)
+    email = Column(String(255), nullable=False)
+    name = Column(String(200))
+    is_active = Column(Boolean, default=True)
+    subscribed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    unsubscribed_at = Column(DateTime)
+
+    precinct_chair = relationship("PrecinctChair", backref="subscribers")
+
+
+class Newsletter(Base):
+    """A newsletter sent by a precinct chair to their subscribers."""
+    __tablename__ = "newsletters"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    author_id = Column(Integer, ForeignKey("precinct_chairs.id"), nullable=False)
+    subject = Column(String(300), nullable=False)
+    body = Column(Text, nullable=False)
+    sent = Column(Boolean, default=False)
+    sent_at = Column(DateTime)
+    recipient_count = Column(Integer, default=0)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    author = relationship("PrecinctChair", backref="newsletters")
+
+
+# ---------------------------------------------------------------------------
+# Office Hours
+# ---------------------------------------------------------------------------
+
+class OfficeHoursSlot(Base):
+    """A time slot a precinct chair has made available for office hours."""
+    __tablename__ = "office_hours_slots"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    chair_id = Column(Integer, ForeignKey("precinct_chairs.id"), nullable=False)
+    date = Column(String(10), nullable=False)  # YYYY-MM-DD
+    start_time = Column(String(5), nullable=False)  # HH:MM (24h)
+    end_time = Column(String(5), nullable=False)  # HH:MM (24h)
+    location = Column(String(500))  # physical address, Zoom link, etc.
+    notes = Column(Text)
+    is_available = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    chair = relationship("PrecinctChair", backref="office_hours_slots")
+    booking = relationship("OfficeHoursBooking", back_populates="slot", uselist=False)
+
+
+class OfficeHoursBooking(Base):
+    """A constituent's booking of an office hours slot."""
+    __tablename__ = "office_hours_bookings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    slot_id = Column(Integer, ForeignKey("office_hours_slots.id"), nullable=False)
+    constituent_name = Column(String(200), nullable=False)
+    constituent_email = Column(String(255), nullable=False)
+    constituent_phone = Column(String(30))
+    topic = Column(String(300))
+    notes = Column(Text)
+    status = Column(
+        Enum("confirmed", "cancelled", "completed", name="booking_status"),
+        default="confirmed",
+    )
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    slot = relationship("OfficeHoursSlot", back_populates="booking")

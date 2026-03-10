@@ -1,0 +1,46 @@
+TCDP Feature Ideas
+===================
+
+CONSTITUENT ENGAGEMENT
+- Issue tracker / status updates — chairs mark messages as "acknowledged", "in progress", "resolved"; constituents check status with a lookup code
+- Scheduled office hours — chairs post availability, constituents book time slots [BUILDING]
+- Petitions / sign-ons — constituents co-sign issues to signal demand
+- Surveys / polls — chairs push quick polls to their precinct
+- Multilingual support — Spanish at minimum for the contact form (Travis County demographics)
+
+CHAIR-TO-CHAIR COLLABORATION
+- Internal messaging / forum — cross-precinct communication
+- Shared playbooks / knowledge base — wiki-style docs for common situations
+- Mentorship pairing — new chairs matched with experienced ones
+
+ANALYTICS & VISIBILITY
+- Dashboard analytics — message volume by precinct, topic heatmaps, response time tracking
+- Geographic visualization — map of Travis County colored by activity, issues, vacancies
+- Sentiment tracking — lightweight NLP to flag urgent messages and spot trends
+
+EVENTS & ORGANIZING
+- Event calendar — chairs post precinct events (town halls, canvassing, voter reg drives)
+- Volunteer signup — constituents indicate interest, routed to their chair
+- Voter registration drive tools — links, QR codes, tracking
+
+CHAIR LIFECYCLE IMPROVEMENTS
+- Training modules / checklists — "first 30 days" onboarding checklist with resources
+- Term tracking / reminders — auto-remind about re-election or succession planning
+- Performance metrics — response rate, message volume, events hosted (opt-in)
+- Vacancy alerts — public "your precinct needs a chair" notice with signup form
+
+SECURITY & TRUST
+- Role-based access control — admin, chair, and read-only roles
+- Audit log — track who changed what for accountability
+- 2FA / OAuth login — upgrade to proper auth (OAuth, bcrypt + TOTP)
+
+COMMUNICATION EXPANSION
+- SMS notifications — Twilio integration for urgent messages
+- Digest emails — daily/weekly summary instead of one-per-message
+- Auto-responder — configurable auto-reply on form submission
+- Newsletter tool — chairs send bulk updates to opted-in constituents [BUILDING]
+
+PUBLIC TRANSPARENCY
+- Public precinct chair directory — searchable by address
+- Meeting minutes / reports — chairs publish notes from precinct meetings
+- Endorsement / resolution tracker — track official endorsements at precinct level

@@ -22,28 +22,39 @@ def render():
         topic_options = {t.name: t.id for t in topics}
 
         with st.form("citizen_contact_form", clear_on_submit=True):
-            st.subheader("Your Information")
-
-            name = st.text_input("Full Name *", placeholder="Jane Doe")
-
-            contact_method = st.selectbox(
-                "Preferred Contact Method *",
-                ["email", "phone", "mail"],
-                format_func=lambda x: x.capitalize(),
+            anonymous = st.checkbox(
+                "Send anonymously",
+                help="Your name, contact info, and address will not be shared.",
             )
 
-            if contact_method == "email":
-                contact_info = st.text_input("Email Address *", placeholder="jane@example.com")
-            elif contact_method == "phone":
-                contact_info = st.text_input("Phone Number *", placeholder="(512) 555-1234")
-            else:
-                contact_info = st.text_area("Mailing Address *", placeholder="123 Main St, Austin, TX 78701")
+            name = ""
+            contact_method = "email"
+            contact_info = ""
+            address = ""
 
-            address = st.text_area(
-                "Your Home Address *",
-                placeholder="123 Main St, Austin, TX 78701",
-                help="Used to determine your precinct. Your address is not shared publicly.",
-            )
+            if not anonymous:
+                st.subheader("Your Information")
+
+                name = st.text_input("Full Name *", placeholder="Jane Doe")
+
+                contact_method = st.selectbox(
+                    "Preferred Contact Method *",
+                    ["email", "phone", "mail"],
+                    format_func=lambda x: x.capitalize(),
+                )
+
+                if contact_method == "email":
+                    contact_info = st.text_input("Email Address *", placeholder="jane@example.com")
+                elif contact_method == "phone":
+                    contact_info = st.text_input("Phone Number *", placeholder="(512) 555-1234")
+                else:
+                    contact_info = st.text_area("Mailing Address *", placeholder="123 Main St, Austin, TX 78701")
+
+                address = st.text_area(
+                    "Your Home Address *",
+                    placeholder="123 Main St, Austin, TX 78701",
+                    help="Used to determine your precinct. Your address is not shared publicly.",
+                )
 
             st.subheader("Your Message")
 
@@ -61,9 +72,18 @@ def render():
 
         if submitted:
             # Validate required fields
-            if not all([name, contact_info, address, body]):
+            if not anonymous and not all([name, contact_info, address, body]):
                 st.error("Please fill in all required fields (marked with *).")
                 return
+            if not body:
+                st.error("Please enter a message.")
+                return
+
+            if anonymous:
+                name = "Anonymous"
+                contact_method = "email"
+                contact_info = "anonymous"
+                address = ""
 
             # Look up precinct from address
             precinct = lookup_precinct(address)
