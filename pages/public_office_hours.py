@@ -6,6 +6,7 @@ import streamlit as st
 
 from db.models import OfficeHoursBooking, OfficeHoursSlot, PrecinctChair
 from db.session import SessionLocal
+from services.calendar_service import generate_booking_ics
 from services.security import encrypt_field
 
 
@@ -125,6 +126,16 @@ def render():
                     )
                     if slot.location:
                         st.info(f"📍 Location: {slot.location}")
+
+                    # Generate .ics download
+                    ics_data = generate_booking_ics(slot, booking, chair)
+                    st.download_button(
+                        "📅 Add to Calendar (.ics)",
+                        data=ics_data,
+                        file_name=f"office_hours_{slot.date}_{slot.start_time}.ics",
+                        mime="text/calendar",
+                    )
+
                     st.markdown(
                         "You'll receive a confirmation if email is configured. "
                         "The chair can see your booking in their dashboard."

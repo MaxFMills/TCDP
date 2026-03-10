@@ -6,6 +6,7 @@ import streamlit as st
 
 from db.models import OfficeHoursBooking, OfficeHoursSlot, PrecinctChair
 from db.session import SessionLocal
+from services.calendar_service import generate_booking_ics
 from services.security import decrypt_field
 
 
@@ -134,7 +135,7 @@ def render():
                             st.markdown(f"**Their notes:** {booking.notes}")
                         st.markdown(f"**Status:** {booking.status}")
 
-                        col_x, col_y = st.columns(2)
+                        col_x, col_y, col_z = st.columns(3)
                         with col_x:
                             if booking.status == "confirmed":
                                 if st.button("Mark Completed", key=f"complete_{slot.id}"):
@@ -148,6 +149,15 @@ def render():
                                     slot.is_available = True
                                     db.commit()
                                     st.rerun()
+                        with col_z:
+                            ics_data = generate_booking_ics(slot, booking, chair)
+                            st.download_button(
+                                "📅 Add to Calendar",
+                                data=ics_data,
+                                file_name=f"office_hours_{slot.date}_{slot.start_time}.ics",
+                                mime="text/calendar",
+                                key=f"ics_{slot.id}",
+                            )
                     else:
                         col_m, col_n = st.columns(2)
                         with col_m:
