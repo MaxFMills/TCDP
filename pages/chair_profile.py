@@ -70,6 +70,8 @@ def render():
                     st.markdown(" · ".join(parts))
                 if chair.featured_event_description:
                     st.markdown(chair.featured_event_description)
+                if chair.featured_event_image_path and os.path.exists(chair.featured_event_image_path):
+                    st.image(chair.featured_event_image_path, use_container_width=True)
             with fe_cols[1]:
                 if st.button("Unpin Event"):
                     chair.featured_event_title = None
@@ -77,6 +79,7 @@ def render():
                     chair.featured_event_time = None
                     chair.featured_event_location = None
                     chair.featured_event_description = None
+                    chair.featured_event_image_path = None
                     db.commit()
                     st.rerun()
 
@@ -131,6 +134,10 @@ def render():
                     height=100,
                     placeholder="Details about the event...",
                 )
+                fe_image = st.file_uploader(
+                    "Flyer / Image (optional)",
+                    type=["png", "jpg", "jpeg", "webp"],
+                )
                 fe_submit = st.form_submit_button("Pin to Profile", type="primary")
 
             if fe_submit:
@@ -142,6 +149,13 @@ def render():
                     chair.featured_event_time = fe_time.strftime("%H:%M")
                     chair.featured_event_location = fe_location or None
                     chair.featured_event_description = fe_desc or None
+                    if fe_image:
+                        flyer_dir = "uploads/event_flyers"
+                        os.makedirs(flyer_dir, exist_ok=True)
+                        flyer_path = os.path.join(flyer_dir, f"chair_{chair.id}.{fe_image.name.split('.')[-1]}")
+                        with open(flyer_path, "wb") as f:
+                            f.write(fe_image.getbuffer())
+                        chair.featured_event_image_path = flyer_path
                     db.commit()
                     st.success("Featured event pinned to your profile!")
                     st.rerun()

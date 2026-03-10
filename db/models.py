@@ -52,6 +52,7 @@ class PrecinctChair(Base):
     featured_event_time = Column(String(5))   # HH:MM (24h)
     featured_event_location = Column(String(500))
     featured_event_description = Column(Text)
+    featured_event_image_path = Column(String(500))
     is_active = Column(Boolean, default=True, nullable=False)
     archived_at = Column(DateTime)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
