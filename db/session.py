@@ -1,13 +1,27 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from db.models import Base
 
-DB_PATH = os.environ.get("TCDP_DB_PATH", "tcdp.db")
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///tcdp.db")
 
-engine = create_engine(DATABASE_URL, echo=False)
+# Railway/Render sometimes provide postgres:// which SQLAlchemy 2.x doesn't accept
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+# SQLite needs special args for thread safety with Streamlit
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        DATABASE_URL,
+        echo=False,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+else:
+    engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
+
 SessionLocal = sessionmaker(bind=engine)
 
 
