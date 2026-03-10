@@ -4,6 +4,7 @@ import streamlit as st
 
 from db.models import DistributionList, Message, PrecinctChair
 from db.session import SessionLocal
+from services.security import decrypt_field
 
 
 def _require_login():
@@ -86,8 +87,8 @@ def render():
 
                 with st.expander(header):
                     st.markdown(f"**From:** {msg.sender_name}")
-                    st.markdown(f"**Contact:** {msg.sender_contact_method} — {msg.sender_contact_info}")
-                    st.markdown(f"**Address:** {msg.sender_address}")
+                    st.markdown(f"**Contact:** {msg.sender_contact_method} — {decrypt_field(msg.sender_contact_info)}")
+                    st.markdown(f"**Address:** {decrypt_field(msg.sender_address)}")
                     st.markdown(f"**Topic:** {topic_name}")
                     if msg.resolved_precinct:
                         st.markdown(f"**Precinct:** {msg.resolved_precinct}")

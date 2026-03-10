@@ -6,6 +6,7 @@ import streamlit as st
 
 from db.models import OfficeHoursBooking, OfficeHoursSlot, PrecinctChair
 from db.session import SessionLocal
+from services.security import decrypt_field
 
 
 def _require_login():
@@ -124,9 +125,9 @@ def render():
                     if booking:
                         st.markdown("---")
                         st.markdown(f"**Booked by:** {booking.constituent_name}")
-                        st.markdown(f"**Email:** {booking.constituent_email}")
+                        st.markdown(f"**Email:** {decrypt_field(booking.constituent_email)}")
                         if booking.constituent_phone:
-                            st.markdown(f"**Phone:** {booking.constituent_phone}")
+                            st.markdown(f"**Phone:** {decrypt_field(booking.constituent_phone)}")
                         if booking.topic:
                             st.markdown(f"**Topic:** {booking.topic}")
                         if booking.notes:

@@ -7,6 +7,7 @@ import streamlit as st
 from db.models import Post, PrecinctChair
 from db.session import SessionLocal
 from services.rss_service import generate_feed_for_chair
+from services.security import decrypt_field, encrypt_field
 from services.social_service import SUPPORTED_PLATFORMS, sync_post_to_all
 
 UPLOAD_DIR = "uploads/profile_pics"
@@ -48,7 +49,7 @@ def render():
             st.markdown(f"**Precinct:** {chair.precinct_number or 'Unassigned'}")
             st.markdown(f"**Email:** {chair.personal_email}")
             if chair.phone:
-                st.markdown(f"**Phone:** {chair.phone}")
+                st.markdown(f"**Phone:** {decrypt_field(chair.phone)}")
             if chair.blurb:
                 st.markdown(f"*{chair.blurb}*")
 
@@ -89,7 +90,7 @@ def render():
         with st.expander("✏️ Edit Profile"):
             with st.form("edit_profile"):
                 new_blurb = st.text_area("Bio / Blurb", value=chair.blurb or "", height=100)
-                new_phone = st.text_input("Phone", value=chair.phone or "")
+                new_phone = st.text_input("Phone", value=decrypt_field(chair.phone) if chair.phone else "")
                 uploaded_pic = st.file_uploader(
                     "Profile Picture", type=["png", "jpg", "jpeg", "webp"]
                 )
@@ -97,7 +98,7 @@ def render():
 
             if save_profile:
                 chair.blurb = new_blurb
-                chair.phone = new_phone
+                chair.phone = encrypt_field(new_phone) if new_phone else None
 
                 if uploaded_pic:
                     _ensure_upload_dir()

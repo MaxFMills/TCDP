@@ -6,6 +6,7 @@ from db.models import DistributionList, Message, PrecinctChair, Topic
 from db.session import SessionLocal
 from services.email_service import notify_distribution_list, notify_precinct_chair
 from services.precinct_lookup import lookup_precinct
+from services.security import encrypt_field
 
 
 def render():
@@ -100,12 +101,12 @@ def render():
             topic_id = topic_options.get(selected_topic)
             topic_obj = db.query(Topic).get(topic_id) if topic_id else None
 
-            # Create message record
+            # Create message record (encrypt PII at rest)
             msg = Message(
                 sender_name=name,
                 sender_contact_method=contact_method,
-                sender_contact_info=contact_info,
-                sender_address=address,
+                sender_contact_info=encrypt_field(contact_info),
+                sender_address=encrypt_field(address),
                 precinct_chair_id=chair.id if chair else None,
                 topic_id=topic_id,
                 resolved_precinct=precinct,

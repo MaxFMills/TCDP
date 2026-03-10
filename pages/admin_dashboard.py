@@ -1,6 +1,5 @@
 """Admin dashboard — onboarding, offboarding, mover, rehire, and management."""
 
-import hashlib
 from datetime import datetime, timezone
 
 import streamlit as st
@@ -14,15 +13,44 @@ from db.models import (
 )
 from db.session import SessionLocal
 from services.email_service import remove_forwarding, setup_forwarding
+from services.security import decrypt_field, encrypt_field, hash_password, verify_password
+
+ADMIN_PASSWORD_ENV = "TCDP_ADMIN_PASSWORD"
 
 
-def _hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+def _require_admin():
+    """Gate the admin dashboard behind a password."""
+    import os
+    admin_pw = os.environ.get(ADMIN_PASSWORD_ENV)
+    if not admin_pw:
+        st.error(
+            "Admin password not configured. Set `TCDP_ADMIN_PASSWORD` in your `.env` file."
+        )
+        st.stop()
+
+    if st.session_state.get("admin_authenticated"):
+        return
+
+    with st.form("admin_login"):
+        st.subheader("🔒 Admin Authentication Required")
+        entered = st.text_input("Admin Password", type="password")
+        submitted = st.form_submit_button("Authenticate", type="primary")
+
+    if submitted:
+        if entered == admin_pw:
+            st.session_state["admin_authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Invalid admin password.")
+
+    st.stop()
 
 
 def render():
     st.title("⚙️ Admin Dashboard")
     st.caption("Manage precinct chairs, topics, and distribution lists.")
+
+    _require_admin()
 
     tab_chairs, tab_onboard, tab_offboard, tab_mover, tab_rehire, tab_topics, tab_distro = st.tabs([
         "All Chairs",
@@ -51,7 +79,7 @@ def render():
                 for chair in active_chairs:
                     st.markdown(
                         f"- **{chair.full_name}** — Precinct {chair.precinct_number or 'Unassigned'} "
-                        f"| {chair.personal_email} | {chair.phone or 'No phone'}"
+                        f"| {chair.personal_email} | {decrypt_field(chair.phone) if chair.phone else 'No phone'}"
                     )
             else:
                 st.info("No active precinct chairs.")
@@ -121,11 +149,11 @@ def render():
                             first_name=ob_first,
                             last_name=ob_last,
                             personal_email=ob_email,
-                            phone=ob_phone or None,
+                            phone=encrypt_field(ob_phone) if ob_phone else None,
                             precinct_number=ob_precinct,
                             precinct_email=ob_precinct_email or None,
                             blurb=ob_blurb or None,
-                            password_hash=_hash_password(ob_password),
+                            password_hash=hash_password(ob_password),
                             is_active=True,
                         )
                         db.add(new_chair)
@@ -320,7 +348,7 @@ def render():
                                 setup_forwarding(rh_precinct_email, chair.personal_email, chair.id)
 
                             if rh_new_password:
-                                chair.password_hash = _hash_password(rh_new_password)
+                                chair.password_hash = hash_password(rh_new_password)
 
                             db.commit()
 

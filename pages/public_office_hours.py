@@ -6,6 +6,7 @@ import streamlit as st
 
 from db.models import OfficeHoursBooking, OfficeHoursSlot, PrecinctChair
 from db.session import SessionLocal
+from services.security import encrypt_field
 
 
 def render():
@@ -110,8 +111,8 @@ def render():
                     booking = OfficeHoursBooking(
                         slot_id=slot.id,
                         constituent_name=book_name,
-                        constituent_email=book_email,
-                        constituent_phone=book_phone or None,
+                        constituent_email=encrypt_field(book_email),
+                        constituent_phone=encrypt_field(book_phone) if book_phone else None,
                         topic=book_topic or None,
                         notes=book_notes or None,
                     )

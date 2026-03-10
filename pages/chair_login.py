@@ -1,15 +1,10 @@
 """Simple precinct chair login page."""
 
-import hashlib
-
 import streamlit as st
 
 from db.models import PrecinctChair
 from db.session import SessionLocal
-
-
-def _hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+from services.security import verify_password
 
 
 def render():
@@ -46,7 +41,7 @@ def render():
                 .filter_by(personal_email=email, is_active=True)
                 .first()
             )
-            if chair and chair.password_hash == _hash_password(password):
+            if chair and verify_password(password, chair.password_hash):
                 st.session_state["chair_id"] = chair.id
                 st.success(f"Welcome, {chair.full_name}!")
                 st.rerun()

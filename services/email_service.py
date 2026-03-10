@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 from db.models import EmailForwarding
 from db.session import SessionLocal
+from services.security import decrypt_field
 
 
 def send_email(to_address: str, subject: str, body_html: str, from_address: str | None = None) -> bool:
@@ -54,7 +55,7 @@ def notify_precinct_chair(chair, message):
     <h3>New message from {message.sender_name}</h3>
     <p><strong>Topic:</strong> {message.topic.name if message.topic else 'N/A'}</p>
     <p><strong>Contact method:</strong> {message.sender_contact_method}</p>
-    <p><strong>Contact info:</strong> {message.sender_contact_info}</p>
+    <p><strong>Contact info:</strong> {decrypt_field(message.sender_contact_info)}</p>
     <hr>
     <p>{message.body}</p>
     """
