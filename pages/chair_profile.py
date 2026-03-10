@@ -52,6 +52,34 @@ def render():
             if chair.blurb:
                 st.markdown(f"*{chair.blurb}*")
 
+        # ----- Featured Event (pinned) -----
+        if chair.featured_event_title:
+            st.markdown("---")
+            st.markdown("📌 **Featured Event**")
+            fe_cols = st.columns([3, 1])
+            with fe_cols[0]:
+                st.markdown(f"### {chair.featured_event_title}")
+                parts = []
+                if chair.featured_event_date:
+                    parts.append(f"📅 {chair.featured_event_date}")
+                if chair.featured_event_time:
+                    parts.append(f"🕐 {chair.featured_event_time}")
+                if chair.featured_event_location:
+                    parts.append(f"📍 {chair.featured_event_location}")
+                if parts:
+                    st.markdown(" · ".join(parts))
+                if chair.featured_event_description:
+                    st.markdown(chair.featured_event_description)
+            with fe_cols[1]:
+                if st.button("Unpin Event"):
+                    chair.featured_event_title = None
+                    chair.featured_event_date = None
+                    chair.featured_event_time = None
+                    chair.featured_event_location = None
+                    chair.featured_event_description = None
+                    db.commit()
+                    st.rerun()
+
         st.markdown("---")
 
         # ----- Edit Profile -----
@@ -78,6 +106,45 @@ def render():
                 db.commit()
                 st.success("Profile updated!")
                 st.rerun()
+
+        # ----- Featured Event Editor -----
+        with st.expander("📌 Set Featured Event"):
+            with st.form("featured_event_form"):
+                fe_title = st.text_input(
+                    "Event Title *",
+                    value=chair.featured_event_title or "",
+                    placeholder="Town Hall Meeting",
+                )
+                fe_col_a, fe_col_b = st.columns(2)
+                with fe_col_a:
+                    fe_date = st.date_input("Date")
+                    fe_location = st.text_input(
+                        "Location",
+                        value=chair.featured_event_location or "",
+                        placeholder="Library, Zoom link, etc.",
+                    )
+                with fe_col_b:
+                    fe_time = st.time_input("Time")
+                fe_desc = st.text_area(
+                    "Description",
+                    value=chair.featured_event_description or "",
+                    height=100,
+                    placeholder="Details about the event...",
+                )
+                fe_submit = st.form_submit_button("Pin to Profile", type="primary")
+
+            if fe_submit:
+                if not fe_title:
+                    st.error("Event title is required.")
+                else:
+                    chair.featured_event_title = fe_title
+                    chair.featured_event_date = fe_date.isoformat()
+                    chair.featured_event_time = fe_time.strftime("%H:%M")
+                    chair.featured_event_location = fe_location or None
+                    chair.featured_event_description = fe_desc or None
+                    db.commit()
+                    st.success("Featured event pinned to your profile!")
+                    st.rerun()
 
         st.markdown("---")
 

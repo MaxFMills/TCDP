@@ -47,6 +47,11 @@ class PrecinctChair(Base):
     precinct_email = Column(String(255))  # the auto-forwarding address
     profile_pic_path = Column(String(500))
     blurb = Column(Text)
+    featured_event_title = Column(String(300))
+    featured_event_date = Column(String(10))  # YYYY-MM-DD
+    featured_event_time = Column(String(5))   # HH:MM (24h)
+    featured_event_location = Column(String(500))
+    featured_event_description = Column(Text)
     is_active = Column(Boolean, default=True, nullable=False)
     archived_at = Column(DateTime)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
